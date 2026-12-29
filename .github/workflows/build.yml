@@ -1,0 +1,36 @@
+name: Build postmarketOS for A127F
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git python3 openssl qemu-user-static
+
+      - name: Clone pmbootstrap
+        run: |
+          git clone https://postmarketos.org
+
+      - name: Initialize and build recovery zip
+        run: |
+          cd pmbootstrap
+          yes "" | python3 pmbootstrap.py init
+          python3 pmbootstrap.py config device samsung-a12s
+          python3 pmbootstrap.py config ui console
+          python3 pmbootstrap.py install --android-recovery-zip
+
+      - name: Export and upload zip
+        run: |
+          cd pmbootstrap
+          python3 pmbootstrap.py export /tmp/pmos-out
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pmos-samsung-a12s-twrp
+          path: /tmp/pmos-out/*.zip
