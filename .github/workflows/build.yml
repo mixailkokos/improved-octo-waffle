@@ -10,7 +10,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git python3 openssl qemu-user-static
+          sudo apt-get install -y git python3 python3-pip openssl qemu-user-static binfmt-support
 
       - name: Clone pmbootstrap
         run: |
@@ -27,6 +27,7 @@ jobs:
       - name: Export and upload zip
         run: |
           cd pmbootstrap
+          mkdir -p /tmp/pmos-out
           python3 pmbootstrap.py export /tmp/pmos-out
 
       - name: Upload Artifact
